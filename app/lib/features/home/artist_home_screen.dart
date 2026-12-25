@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:dio/dio.dart';
 import 'package:app/shared/theme/app_colors.dart';
 import 'package:app/shared/theme/app_typography.dart';
 import 'package:app/shared/theme/app_spacing.dart';
@@ -42,9 +41,9 @@ class _ArtistHomeScreenState extends State<ArtistHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dio = Dio(BaseOptions(
-      baseUrl: 'https://api.makeupwallah.com/api/v1/makeupwala',
-    ));
+    final authBloc = context.read<AuthBloc>();
+    final dio = authBloc.apiClient.dio;
+    final user = authBloc.state.user;
 
     final screens = [
       MultiBlocProvider(
@@ -61,8 +60,11 @@ class _ArtistHomeScreenState extends State<ArtistHomeScreen> {
               ..add(const EarningsEvent.fetchEarningsStats()),
           ),
           BlocProvider(
-            create: (context) => SubscriptionBloc(repository: SubscriptionRepository())
-              ..add(const SubscriptionEvent.fetchMySubscription()),
+            create: (context) => SubscriptionBloc(
+              repository: SubscriptionRepository(),
+              userContact: user?.phone,
+              userEmail: user?.email,
+            )..add(const SubscriptionEvent.fetchMySubscription()),
           ),
           BlocProvider(
             create: (context) => StudioContextBloc(repository: StudioRepository())

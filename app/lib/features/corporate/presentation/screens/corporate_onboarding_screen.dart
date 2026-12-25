@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import '../../data/corporate_repository.dart';
 import '../../data/corporate_models.dart';
 import '../../../../shared/theme/app_colors.dart';

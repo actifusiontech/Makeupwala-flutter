@@ -8,6 +8,7 @@ import 'widgets/premium_plan_card.dart';
 import 'widgets/quota_progress_widget.dart';
 import 'subscription_history_screen.dart';
 import 'data/subscription_repository.dart';
+import 'package:app/features/auth/bloc/auth_bloc.dart';
 import 'package:app/shared/widgets/shimmer_loaders.dart';
 
 class SubscriptionScreen extends StatelessWidget {
@@ -15,8 +16,13 @@ class SubscriptionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final user = context.read<AuthBloc>().state.user;
     return BlocProvider(
-      create: (context) => SubscriptionBloc(repository: SubscriptionRepository())
+      create: (context) => SubscriptionBloc(
+        repository: SubscriptionRepository(),
+        userContact: user?.phone,
+        userEmail: user?.email,
+      )
         ..add(const SubscriptionEvent.fetchPlans())
         ..add(const SubscriptionEvent.fetchMySubscription()),
       child: const _SubscriptionView(),

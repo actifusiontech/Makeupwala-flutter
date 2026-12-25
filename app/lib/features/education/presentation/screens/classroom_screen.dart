@@ -102,12 +102,22 @@ class _ClassroomScreenState extends State<ClassroomScreen> with SingleTickerProv
                 course: course,
                 enrollment: enrollment,
                 onTap: () {
-                   Navigator.push(
+                  final lessons = course.lessons;
+                  if (lessons == null || lessons.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('No lessons available for this course yet.'),
+                      ),
+                    );
+                    return;
+                  }
+                  Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => LessonPlayerScreen(
                         course: course,
                         enrollment: enrollment,
+                        initialLesson: lessons.first,
                       ),
                     ),
                   );

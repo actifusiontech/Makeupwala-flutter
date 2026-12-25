@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'package:dio/dio.dart';
+import 'package:app/core/network/api_client.dart';
 import 'package:app/shared/theme/app_colors.dart';
 import 'package:app/shared/theme/app_typography.dart';
 import 'package:app/shared/theme/app_spacing.dart';
@@ -25,10 +25,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
   @override
   void initState() {
     super.initState();
-    final dio = Dio(BaseOptions(
-      baseUrl: 'https://api.makeupwallah.com/api/v1/makeupwala',
-    ));
-    _repository = AvailabilityRepository(dio);
+    _repository = AvailabilityRepository(ApiClient().dio);
     _loadAvailability();
   }
 

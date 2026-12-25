@@ -5,15 +5,16 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:app/core/config/env.dart';
 
 // Entry point for the background service
 @pragma('vm:entry-point')
 Future<bool> onStart(ServiceInstance service) async {
   DartPluginRegistrant.ensureInitialized();
   
-  // Create a separate Dio instance for the background isolate
+  // Create a separate Dio instance for the background isolate using Env/dart-define
   final dio = Dio(BaseOptions(
-    baseUrl: 'https://api.makeupwallah.com/api/v1', // Replace with config
+    baseUrl: Env.apiBaseUrl,
     connectTimeout: const Duration(seconds: 10),
   ));
 

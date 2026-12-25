@@ -9,12 +9,20 @@ part 'subscription_bloc.freezed.dart';
 
 class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
   final SubscriptionRepository _repository;
-  late Razorpay _razorpay;
+  final String? _userContact;
+  final String? _userEmail;
+  late final Razorpay _razorpay;
 
-  SubscriptionBloc({SubscriptionRepository? repository})
-      : _repository = repository ?? SubscriptionRepository(),
+  SubscriptionBloc({
+    SubscriptionRepository? repository,
+    String? userContact,
+    String? userEmail,
+    Razorpay? razorpay,
+  })  : _repository = repository ?? SubscriptionRepository(),
+        _userContact = userContact,
+        _userEmail = userEmail,
         super(const SubscriptionState()) {
-    _razorpay = Razorpay();
+    _razorpay = razorpay ?? Razorpay();
     _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
     _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
     _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
@@ -95,38 +103,46 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
     }
   }
 
+  Map<String, dynamic> _buildCheckoutOptions(
+    Map<String, dynamic> order,
+    String description,
+  ) {
+    final rawKey = order['razorpay_key'];
+    final key = rawKey is String ? rawKey.trim() : '';
+    if (key.isEmpty) {
+      throw StateError('Payment gateway key missing from server response.');
+    }
+
+    final prefill = <String, String>{};
+    final contact = _userContact?.trim();
+    final email = _userEmail?.trim();
+    if (contact != null && contact.isNotEmpty) {
+      prefill['contact'] = contact;
+    }
+    if (email != null && email.isNotEmpty) {
+      prefill['email'] = email;
+    }
+
+    return {
+      'key': key,
+      'amount': order['amount'],
+      'name': 'MakeupWala',
+      'description': description,
+      'order_id': order['id'],
+      if (prefill.isNotEmpty) 'prefill': prefill,
+    };
+  }
+
   Future<void> _onSubscribe(String planCode, Emitter<SubscriptionState> emit) async {
     emit(state.copyWith(isLoading: true, error: null));
     try {
       // 1. Initiate
       final order = await _repository.initiateSubscription(planCode);
-      final orderId = order['id'];
-      final amount = order['amount']; // in paise
-      final key = order['razorpay_key'] ?? 'rzp_test_RC1eeHCEBsa8fc'; // Use provided key
 
-      // 2. Open Razorpay
-      var options = {
-        'key': key,
-        'amount': amount,
-        'name': 'MakeupWala',
-        'description': 'Subscription Plan',
-        'order_id': orderId,
-        'prefill': {
-          'contact': '9876543210', // Should come from user profile
-          'email': 'test@example.com' // Should come from user profile
-        }
-      };
+      // 2. Open Razorpay (fail closed if server omits razorpay_key)
+      final options = _buildCheckoutOptions(order, 'Subscription Plan');
 
-      // We need to handle the async nature of Razorpay callbacks.
-      // Since we can't await _razorpay.open, we'll set a temporary state or just wait for the callback event.
-      // But to keep this Bloc simple, we will just open it. The actual state update will happen
-      // when we process the success/failure events.
-      // To do this properly, we should add `PaymentSuccess` and `PaymentFailure` events to the Bloc.
-      
       _razorpay.open(options);
-      
-      // We stay in loading state or go back to loaded? 
-      // Ideally stay loading or show a "Processing" state.
     } catch (e) {
       emit(state.copyWith(isLoading: false, error: 'Initiation failed: ${e.toString()}'));
     }
@@ -136,22 +152,8 @@ class SubscriptionBloc extends Bloc<SubscriptionEvent, SubscriptionState> {
     emit(state.copyWith(isLoading: true, error: null));
     try {
       final order = await _repository.upgradeSubscription(planCode);
-      final orderId = order['id'];
-      final amount = order['amount'];
-      final key = order['razorpay_key'] ?? 'rzp_test_RC1eeHCEBsa8fc';
+      final options = _buildCheckoutOptions(order, 'Upgrade Plan');
 
-      var options = {
-        'key': key,
-        'amount': amount,
-        'name': 'MakeupWala',
-        'description': 'Upgrade Plan',
-        'order_id': orderId,
-        'prefill': {
-          'contact': '9876543210',
-          'email': 'test@example.com'
-        }
-      };
-      
       _razorpay.open(options);
     } catch (e) {
       emit(state.copyWith(isLoading: false, error: 'Upgrade failed: ${e.toString()}'));

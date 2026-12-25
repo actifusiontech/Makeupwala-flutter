@@ -68,7 +68,7 @@ class _BrandProfileScreenState extends State<BrandProfileScreen> {
               const SizedBox(height: 16),
               _DetailTile(label: 'Website', value: profile['website'] ?? 'www.makeupwala.com'),
               _DetailTile(label: 'Email', value: profile['email'] ?? 'contact@brand.com'),
-              _DetailTile(label: 'Phone', value: profile['phone'] ?? '+91 9876543210'),
+              _DetailTile(label: 'Phone', value: profile['phone'] ?? 'Not provided'),
               _DetailTile(label: 'Location', value: profile['location'] ?? 'Mumbai, India'),
               const SizedBox(height: 32),
               const Text('Brand Story', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),

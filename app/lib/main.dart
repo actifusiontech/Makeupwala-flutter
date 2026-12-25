@@ -39,8 +39,14 @@ void main() async {
   };
 
   try {
-    // Load environment variables
-    final envFile = kReleaseMode ? "assets/env/.env.production" : "assets/env/.env.development";
+    // Load environment variables (allow --dart-define=ENV=staging|production|development override)
+    const definedEnv = String.fromEnvironment('ENV');
+    final envFile = switch (definedEnv) {
+      'production' => 'assets/env/.env.production',
+      'staging' => 'assets/env/.env.staging',
+      'development' => 'assets/env/.env.development',
+      _ => kReleaseMode ? 'assets/env/.env.production' : 'assets/env/.env.development',
+    };
     await dotenv.load(fileName: envFile);
     loggingService.info('✅ Environment loaded: $envFile');
 
