@@ -5,6 +5,12 @@ import 'wallet_state.dart';
 
 class WalletBloc extends Bloc<WalletEvent, WalletState> {
   final WalletRepository _repository;
+  int _minWithdrawalAmount = 100;
+  int _withdrawalFeeBasisPoints = 200;
+
+  int get minWithdrawalAmount => _minWithdrawalAmount;
+  int get withdrawalFeeBasisPoints => _withdrawalFeeBasisPoints;
+  double get withdrawalFeePercent => _withdrawalFeeBasisPoints / 100;
 
   WalletBloc({required WalletRepository repository})
     : _repository = repository,
@@ -31,6 +37,14 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
       // or we can fetch profile separately.
       // Assuming backend returns bank_account_linked in balance response for convenience.
       final isBankLinked = balanceData['bank_account_linked'] ?? false;
+      final minWithdrawal = balanceData['min_withdrawal_amount'];
+      if (minWithdrawal is num && minWithdrawal > 0) {
+        _minWithdrawalAmount = minWithdrawal.toInt();
+      }
+      final feeBps = balanceData['withdrawal_fee_basis_points'];
+      if (feeBps is num && feeBps >= 0) {
+        _withdrawalFeeBasisPoints = feeBps.toInt();
+      }
 
       emit(
         WalletState.loaded(

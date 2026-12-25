@@ -2,21 +2,56 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:app/core/config/env.dart';
+
+const String _authTokenKey = 'auth_token';
+
+/// Reads the persisted JWT and posts a single safety location ping.
+/// Fails closed (returns false and sends no request) when unauthenticated.
+Future<bool> sendAuthenticatedLocation({
+  required Dio dio,
+  required FlutterSecureStorage secureStorage,
+  required Future<Position> Function() getPosition,
+}) async {
+  final rawToken = await secureStorage.read(key: _authTokenKey);
+  final token = rawToken?.trim();
+  if (token == null || token.isEmpty) {
+    return false;
+  }
+
+  final position = await getPosition();
+  await dio.post(
+    '/safety/location',
+    data: {
+      'lat': position.latitude,
+      'lng': position.longitude,
+      'timestamp': DateTime.now().toUtc().toIso8601String(),
+    },
+    options: Options(
+      headers: {'Authorization': 'Bearer $token'},
+    ),
+  );
+  return true;
+}
 
 // Entry point for the background service
 @pragma('vm:entry-point')
 Future<bool> onStart(ServiceInstance service) async {
   DartPluginRegistrant.ensureInitialized();
-  
+
   // Create a separate Dio instance for the background isolate using Env/dart-define
   final dio = Dio(BaseOptions(
     baseUrl: Env.apiBaseUrl,
     connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 20),
+    sendTimeout: const Duration(seconds: 10),
   ));
+  const secureStorage = FlutterSecureStorage();
 
   if (service is AndroidServiceInstance) {
     service.on('setAsForeground').listen((event) {
@@ -33,8 +68,8 @@ Future<bool> onStart(ServiceInstance service) async {
 
   // Location tracking loop
   Timer.periodic(const Duration(seconds: 30), (timer) async {
-    if (await service is AndroidServiceInstance) {
-      if (await (service as AndroidServiceInstance).isForegroundService()) {
+    if (service is AndroidServiceInstance) {
+      if (await service.isForegroundService()) {
         service.setForegroundNotificationInfo(
           title: "Makeupwala Safety Shield",
           content: "Active Location Tracking Enabled",
@@ -43,18 +78,18 @@ Future<bool> onStart(ServiceInstance service) async {
     }
 
     try {
-      final position = await Geolocator.getCurrentPosition();
-      
-      // Send location to backend
-      await dio.post('/safety/location', data: {
-        'lat': position.latitude,
-        'lng': position.longitude,
-        'timestamp': DateTime.now().toIso8601String(),
-      });
-
-      print('📍 Location Sent: ${position.latitude}, ${position.longitude}');
+      final sent = await sendAuthenticatedLocation(
+        dio: dio,
+        secureStorage: secureStorage,
+        getPosition: () => Geolocator.getCurrentPosition(),
+      );
+      if (!sent && kDebugMode) {
+        debugPrint('Skipping safety location ping: unauthenticated');
+      }
     } catch (e) {
-      print('❌ Location Error: $e');
+      if (kDebugMode) {
+        debugPrint('Safety location update failed');
+      }
     }
   });
   return true;

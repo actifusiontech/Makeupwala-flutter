@@ -315,7 +315,7 @@ class _ProfileView extends StatelessWidget {
                       const SizedBox(height: AppSpacing.lg),
                       _buildReferralCard(
                         context,
-                        user.referralCode ?? 'MAKEUPWALA',
+                        user.referralCode ?? '',
                       ),
                     ],
                   ),
@@ -425,6 +425,13 @@ class _ProfileView extends StatelessWidget {
   }
 
   Widget _buildReferralCard(BuildContext context, String code) {
+    final bonusPoints = ProfileRepository.lastReferralRewardPoints;
+    final headline = bonusPoints != null
+        ? 'Refer & Earn $bonusPoints pts'
+        : 'Refer & Earn Rewards';
+    final subcopy = bonusPoints != null
+        ? 'Invite your friends to Makeupwala. They get priority booking, and you earn $bonusPoints bonus points after their first service!'
+        : 'Invite your friends to Makeupwala and earn bonus loyalty points after their first completed service!';
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -448,16 +455,16 @@ class _ProfileView extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  'Refer & Earn ₹500',
+                  headline,
                   style: AppTypography.titleLarge.copyWith(
                     color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                const Text(
-                  'Invite your friends to Makeupwala. They get priority booking, and you earn 500 bonus points after their first service!',
+                Text(
+                  subcopy,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
                   ),

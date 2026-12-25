@@ -477,10 +477,14 @@ class _MakeUpWallahAppState extends State<MakeUpWallahApp> {
               path: 'edit',
               name: 'edit-profile',
               builder: (context, state) {
-                final extra = state.extra as Map<String, dynamic>;
-                final user = extra['user'] as User;
-                final isArtist = extra['isArtist'] as bool;
-                return EditProfileScreen(user: user, isArtist: isArtist);
+                final extra = state.extra;
+                if (extra is Map<String, dynamic> && extra['user'] is User) {
+                  return EditProfileScreen(
+                    user: extra['user'] as User,
+                    isArtist: extra['isArtist'] as bool? ?? false,
+                  );
+                }
+                return const ProfileScreen();
               },
             ),
           ],

@@ -139,10 +139,18 @@ class _CustomerHomeView extends StatelessWidget {
                   context.push('/profile');
                   break;
                 case 'settings':
-                  context.push('/profile/edit'); // Uses edit screen for settings placeholder
+                  final user = context.read<AuthBloc>().state.maybeWhen(
+                    authenticated: (u) => u,
+                    orElse: () => null,
+                  );
+                  if (user != null) {
+                    context.push('/profile/edit', extra: {'user': user, 'isArtist': false});
+                  } else {
+                    context.push('/profile');
+                  }
                   break;
                 case 'faqs':
-                  context.push('/complaints'); // Uses complaints screen for FAQs placeholder
+                  context.push('/complaints');
                   break;
                 case 'logout':
                   context.read<AuthBloc>().add(const AuthEvent.logout());

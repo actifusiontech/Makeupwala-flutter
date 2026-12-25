@@ -68,14 +68,19 @@ class FavoritesScreen extends StatelessWidget {
                           SizedBox(
                             width: 100,
                             height: 100,
-                            child: Image.network(
-                              artist.profileImage ?? 'https://via.placeholder.com/100',
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: AppColors.grey200,
-                                child: const Icon(Icons.person, color: AppColors.grey400),
-                              ),
-                            ),
+                            child: (artist.profileImage != null && artist.profileImage!.trim().isNotEmpty)
+                                ? Image.network(
+                                    artist.profileImage!,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Container(
+                                      color: AppColors.grey200,
+                                      child: const Icon(Icons.person, color: AppColors.grey400),
+                                    ),
+                                  )
+                                : Container(
+                                    color: AppColors.grey200,
+                                    child: const Icon(Icons.person, color: AppColors.grey400),
+                                  ),
                           ),
                           
                           // Details

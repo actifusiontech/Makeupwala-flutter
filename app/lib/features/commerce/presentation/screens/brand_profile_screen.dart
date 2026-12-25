@@ -53,28 +53,32 @@ class _BrandProfileScreenState extends State<BrandProfileScreen> {
               const SizedBox(height: 16),
               Center(
                 child: Text(
-                  profile['name'] ?? 'Makeupwala Professional',
+                  profile['company_name']?.toString().trim().isNotEmpty == true
+                      ? profile['company_name'].toString()
+                      : '-',
                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
               ),
               Center(
                 child: Text(
-                  profile['type'] ?? 'Luxury Cosmetics',
+                  profile['verification_status']?.toString().trim().isNotEmpty == true
+                      ? profile['verification_status'].toString()
+                      : '-',
                   style: TextStyle(color: Colors.grey[600]),
                 ),
               ),
               const SizedBox(height: 32),
               const Text('Company Info', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
               const SizedBox(height: 16),
-              _DetailTile(label: 'Website', value: profile['website'] ?? 'www.makeupwala.com'),
-              _DetailTile(label: 'Email', value: profile['email'] ?? 'contact@brand.com'),
-              _DetailTile(label: 'Phone', value: profile['phone'] ?? 'Not provided'),
-              _DetailTile(label: 'Location', value: profile['location'] ?? 'Mumbai, India'),
+              _DetailTile(label: 'Website', value: _displayOrDash(profile['website'])),
+              _DetailTile(label: 'Email', value: _displayOrDash(profile['email'])),
+              _DetailTile(label: 'Phone', value: _displayOrDash(profile['phone'])),
+              _DetailTile(label: 'Location', value: _displayOrDash(profile['location'])),
               const SizedBox(height: 32),
               const Text('Brand Story', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
               const SizedBox(height: 8),
               Text(
-                profile['description'] ?? 'Leading professional makeup brand providing high-quality tools and cosmetics to artists globally.',
+                _displayOrDash(profile['description']),
                 style: const TextStyle(height: 1.5),
               ),
               const SizedBox(height: 32),
@@ -110,4 +114,9 @@ class _DetailTile extends StatelessWidget {
       ),
     );
   }
+}
+
+String _displayOrDash(dynamic value) {
+  final text = value?.toString().trim();
+  return (text == null || text.isEmpty) ? '-' : text;
 }

@@ -75,15 +75,21 @@ class MoodboardTab extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Image.network(
-                item['image_url'] ?? 'https://via.placeholder.com/150',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  height: 150, 
-                  color: Colors.grey[300],
-                  child: const Center(child: Icon(Icons.broken_image)),
-                ),
-              ),
+              (item['image_url'] != null && item['image_url'].toString().trim().isNotEmpty)
+                  ? Image.network(
+                      item['image_url'].toString(),
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        height: 150,
+                        color: Colors.grey[300],
+                        child: const Center(child: Icon(Icons.broken_image)),
+                      ),
+                    )
+                  : Container(
+                      height: 150,
+                      color: Colors.grey[300],
+                      child: const Center(child: Icon(Icons.broken_image)),
+                    ),
               if (item['caption'] != null && item['caption'].toString().isNotEmpty)
               Padding(
                 padding: const EdgeInsets.all(8.0),

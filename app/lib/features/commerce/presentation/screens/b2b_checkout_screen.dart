@@ -21,11 +21,45 @@ class _B2BCheckoutScreenState extends State<B2BCheckoutScreen> {
   final _formKey = GlobalKey<FormState>();
   final _addressController = TextEditingController();
   final _gstinController = TextEditingController();
+  late final Map<String, int> _quantities;
   bool _isLoading = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _quantities = {
+      for (final item in widget.cartItems) item.id: 1,
+    };
+  }
+
+  @override
+  void dispose() {
+    _addressController.dispose();
+    _gstinController.dispose();
+    super.dispose();
+  }
+
+  int _qtyFor(Product item) => _quantities[item.id] ?? 1;
+
+  int _maxQtyFor(Product item) {
+    if (item.stockQuantity > 0 && item.stockQuantity < 100) {
+      return item.stockQuantity;
+    }
+    return 100;
+  }
+
+  void _updateQty(Product item, int delta) {
+    final next = (_qtyFor(item) + delta).clamp(1, _maxQtyFor(item));
+    setState(() => _quantities[item.id] = next);
+  }
+
   double get _subtotal => widget.cartItems.fold(
-      0, (sum, item) => sum + (item.wholesalePrice * 1)); // Assuming qty 1 for mock
-  double get _tax => _subtotal * 0.18; // 18% GST
+      0, (sum, item) => sum + (item.wholesalePrice * _qtyFor(item)));
+  double get _tax => widget.cartItems.fold(
+      0,
+      (sum, item) =>
+          sum +
+          (item.wholesalePrice * _qtyFor(item) * (item.taxPercentage / 100)));
   double get _total => _subtotal + _tax;
 
   Future<void> _handleCheckout() async {
@@ -34,16 +68,19 @@ class _B2BCheckoutScreenState extends State<B2BCheckoutScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // Mock items payload - in real app would have quantities
-      final itemsPayload = widget.cartItems.map((p) => {
-        'product_id': p.id,
-        'quantity': 1,
-      }).toList();
+      final itemsPayload = widget.cartItems
+          .map((p) => {
+                'product_id': p.id,
+                'quantity': _qtyFor(p),
+              })
+          .toList();
 
       await widget.commerceRepository.placeOrder(
         orderType: 'wholesale',
-        shippingAddress: _addressController.text,
-        gstin: _gstinController.text.isNotEmpty ? _gstinController.text : null,
+        shippingAddress: _addressController.text.trim(),
+        gstin: _gstinController.text.trim().isNotEmpty
+            ? _gstinController.text.trim()
+            : null,
         items: itemsPayload,
       );
 
@@ -132,19 +169,53 @@ class _B2BCheckoutScreenState extends State<B2BCheckoutScreen> {
                     ),
                     const SizedBox(height: 16),
                     ...widget.cartItems.map((item) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8.0),
+                      padding: const EdgeInsets.only(bottom: 12.0),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            child: Text(
-                              item.name,
-                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                              overflow: TextOverflow.ellipsis,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.name,
+                                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  '₹${item.wholesalePrice.toStringAsFixed(0)} each',
+                                  style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                ),
+                              ],
                             ),
                           ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: 'Decrease quantity',
+                                iconSize: 18,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                                onPressed: _qtyFor(item) > 1 ? () => _updateQty(item, -1) : null,
+                                icon: const Icon(Icons.remove_circle_outline),
+                              ),
+                              Text(
+                                '${_qtyFor(item)}',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                              ),
+                              IconButton(
+                                tooltip: 'Increase quantity',
+                                iconSize: 18,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                                onPressed: _qtyFor(item) < _maxQtyFor(item) ? () => _updateQty(item, 1) : null,
+                                icon: const Icon(Icons.add_circle_outline),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(width: 8),
                           Text(
-                            '₹${item.wholesalePrice.toStringAsFixed(0)}',
+                            '₹${(item.wholesalePrice * _qtyFor(item)).toStringAsFixed(0)}',
                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                           ),
                         ],
@@ -153,7 +224,7 @@ class _B2BCheckoutScreenState extends State<B2BCheckoutScreen> {
                     const Divider(height: 24),
                     _buildRow('Subtotal', _subtotal),
                     const SizedBox(height: 8),
-                    _buildRow('GST (18%)', _tax),
+                    _buildRow('Estimated GST', _tax),
                     const Divider(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -195,7 +266,12 @@ class _B2BCheckoutScreenState extends State<B2BCheckoutScreen> {
                     borderSide: BorderSide.none,
                   ),
                 ),
-                validator: (val) => val == null || val.isEmpty ? 'Address is required' : null,
+                validator: (val) {
+                  if (val == null || val.trim().length < 10) {
+                    return 'Enter a complete shipping address (min 10 chars)';
+                  }
+                  return null;
+                },
               ),
 
               const SizedBox(height: 24),

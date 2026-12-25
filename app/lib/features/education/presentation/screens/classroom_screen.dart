@@ -85,15 +85,34 @@ class _ClassroomScreenState extends State<ClassroomScreen> with SingleTickerProv
           padding: const EdgeInsets.all(20),
           itemCount: courses.length,
           itemBuilder: (context, index) {
-            final courseData = courses[index];
-            final course = Course.fromJson(courseData);
-            // Mock enrollment for UI structure
+            final raw = courses[index];
+            final courseMap = raw['course'] is Map<String, dynamic>
+                ? raw['course'] as Map<String, dynamic>
+                : raw;
+            final course = Course.fromJson({
+              'id': courseMap['id'] ?? '',
+              'institute_id': courseMap['institute_id'] ?? '',
+              'title': courseMap['title'] ?? courseMap['name'] ?? '',
+              'description': courseMap['description'],
+              'thumbnail_url': courseMap['thumbnail_url'],
+              'category': courseMap['category'],
+              'fee_amount': courseMap['fee_amount'] ?? courseMap['fee'] ?? 0,
+              'duration_weeks': courseMap['duration_weeks'],
+              'level': courseMap['level'] ?? 'beginner',
+              'lessons': courseMap['lessons'],
+            });
+            final enrolledAtRaw = raw['enrolled_at'] ?? raw['enrollment_date'];
+            final enrolledAt = enrolledAtRaw != null
+                ? (DateTime.tryParse(enrolledAtRaw.toString()) ?? DateTime.now())
+                : DateTime.now();
+            final progressVal = raw['progress_percentage'] ?? raw['progress_percent'] ?? 0;
             final enrollment = Enrollment(
-              id: course.id,
-              courseId: course.id,
-              studentId: 'me',
-              progressPercentage: 0,
-              enrolledAt: DateTime.now(),
+              id: (raw['id'] ?? course.id).toString(),
+              courseId: (raw['course_id'] ?? course.id).toString(),
+              studentId: (raw['student_id'] ?? '').toString(),
+              status: (raw['status'] ?? 'enrolled').toString(),
+              progressPercentage: progressVal is num ? progressVal.round() : 0,
+              enrolledAt: enrolledAt,
               course: course,
             );
             return Padding(

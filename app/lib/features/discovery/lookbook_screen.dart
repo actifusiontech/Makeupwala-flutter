@@ -177,15 +177,21 @@ class _LookBookScreenState extends State<LookBookScreen> with SingleTickerProvid
         children: [
           Stack(
             children: [
-              Image.network(
-                look['URL'] ?? 'https://via.placeholder.com/150',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  height: 150, 
-                  color: Colors.grey[300],
-                  child: const Center(child: Icon(Icons.broken_image)),
-                ),
-              ),
+              (look['URL'] != null && look['URL'].toString().trim().isNotEmpty)
+                  ? Image.network(
+                      look['URL'].toString(),
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        height: 150,
+                        color: Colors.grey[300],
+                        child: const Center(child: Icon(Icons.broken_image)),
+                      ),
+                    )
+                  : Container(
+                      height: 150,
+                      color: Colors.grey[300],
+                      child: const Center(child: Icon(Icons.broken_image)),
+                    ),
               Positioned(
                 right: 8,
                 top: 8,

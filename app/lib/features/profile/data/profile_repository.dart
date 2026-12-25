@@ -6,6 +6,7 @@ import '../../../core/models/rewards.dart';
 
 class ProfileRepository {
   final ApiClient _apiClient;
+  static int? lastReferralRewardPoints;
 
   ProfileRepository({ApiClient? apiClient}) : _apiClient = apiClient ?? ApiClient();
 
@@ -90,7 +91,12 @@ class ProfileRepository {
   Future<LoyaltyBalance> getLoyaltyBalance() async {
     try {
       final response = await _apiClient.dio.get('/rewards/balance');
-      return LoyaltyBalance.fromJson(response.data['data']);
+      final data = response.data['data'] as Map<String, dynamic>;
+      final refPts = data['referral_reward_points'];
+      if (refPts is num && refPts > 0) {
+        lastReferralRewardPoints = refPts.toInt();
+      }
+      return LoyaltyBalance.fromJson(data);
     } catch (e) {
       developer.log('❌ Get loyalty balance failed: $e', name: 'ProfileRepository');
       rethrow;

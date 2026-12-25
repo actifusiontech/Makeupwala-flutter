@@ -46,7 +46,7 @@ class WalletScreen extends StatelessWidget {
                 orderId: orderId,
                 amount: amount,
                 name: 'MakeupWala Wallet',
-                email: user?.email ?? 'info@makeupwallah.com',
+                email: user?.email ?? '',
                 phone: user?.phone ?? '',
                 keyId: keyId,
                 onSuccess: (response) {
@@ -415,6 +415,8 @@ class WalletScreen extends StatelessWidget {
   }
 
   void _showTopUpDialog(BuildContext context) {
+    final bloc = context.read<WalletBloc>();
+    final minAmount = bloc.minWithdrawalAmount;
     final controller = TextEditingController();
     showDialog(
       context: context,
@@ -428,16 +430,16 @@ class WalletScreen extends StatelessWidget {
             TextField(
               controller: controller,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Amount (₹)',
-                hintText: 'Min ₹100',
-                border: OutlineInputBorder(),
+                hintText: 'Min ₹$minAmount',
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: 8,
-              children: [100, 500, 1000].map((amount) {
+              children: [minAmount, minAmount * 5, minAmount * 10].map((amount) {
                 return ActionChip(
                   label: Text('+₹$amount'),
                   onPressed: () => controller.text = amount.toString(),
@@ -454,14 +456,14 @@ class WalletScreen extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               final amount = double.tryParse(controller.text) ?? 0;
-              if (amount < 100) {
+              if (amount < minAmount) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Minimum top-up is ₹100')),
+                  SnackBar(content: Text('Minimum top-up is ₹$minAmount')),
                 );
                 return;
               }
               Navigator.pop(context);
-              context.read<WalletBloc>().add(
+              bloc.add(
                 WalletEvent.initiateTopUp(amount: amount),
               );
             },
@@ -473,6 +475,12 @@ class WalletScreen extends StatelessWidget {
   }
 
   void _showWithdrawDialog(BuildContext context, double maxBalance) {
+    final bloc = context.read<WalletBloc>();
+    final minAmount = bloc.minWithdrawalAmount;
+    final feePercent = bloc.withdrawalFeePercent;
+    final feeLabel = feePercent == feePercent.roundToDouble()
+        ? '${feePercent.toInt()}%'
+        : '${feePercent.toStringAsFixed(2)}%';
     final controller = TextEditingController();
     showDialog(
       context: context,
@@ -486,14 +494,14 @@ class WalletScreen extends StatelessWidget {
             TextField(
               controller: controller,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Amount (₹)',
-                hintText: 'Min ₹100',
+                hintText: 'Min ₹$minAmount',
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'A 2% platform fee will be applicable.',
+              'A $feeLabel platform fee will be applicable.',
               style: AppTypography.bodySmall.copyWith(color: AppColors.warning),
             ),
           ],
@@ -506,9 +514,9 @@ class WalletScreen extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               final amount = double.tryParse(controller.text) ?? 0;
-              if (amount < 100) {
+              if (amount < minAmount) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Minimum withdrawal is ₹100')),
+                  SnackBar(content: Text('Minimum withdrawal is ₹$minAmount')),
                 );
                 return;
               }
@@ -520,7 +528,7 @@ class WalletScreen extends StatelessWidget {
               }
               Navigator.pop(context);
               // In real app, we'd also collect bank info if not using Linked Account Fund ID
-              context.read<WalletBloc>().add(
+              bloc.add(
                 WalletEvent.requestWithdrawal(amount: amount),
               );
             },

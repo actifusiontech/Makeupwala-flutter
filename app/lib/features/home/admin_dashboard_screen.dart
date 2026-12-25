@@ -55,7 +55,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   context.push('/profile');
                   break;
                 case 'settings':
-                  context.push('/profile/edit');
+                  final user = context.read<AuthBloc>().state.maybeWhen(
+                    authenticated: (u) => u,
+                    orElse: () => null,
+                  );
+                  if (user != null) {
+                    context.push('/profile/edit', extra: {'user': user, 'isArtist': false});
+                  } else {
+                    context.push('/profile');
+                  }
                   break;
                 case 'logout':
                   context.read<AuthBloc>().add(const AuthEvent.logout());
@@ -100,6 +108,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               builder: (context, snapshot) {
                 final stats = snapshot.data ?? {};
                 final isLoading = snapshot.connectionState == ConnectionState.waiting;
+                final hasError = snapshot.hasError;
 
                 return Padding(
                   padding: const EdgeInsets.all(AppSpacing.screenPadding),
@@ -115,6 +124,34 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       
                       const SizedBox(height: AppSpacing.xl),
                       
+                      if (hasError)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: AppColors.error.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                            border: Border.all(color: AppColors.error.withOpacity(0.3)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.error_outline, color: AppColors.error),
+                              const SizedBox(width: AppSpacing.sm),
+                              const Expanded(
+                                child: Text(
+                                  'Unable to load platform stats. Please try again.',
+                                  style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w500),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: _refreshStats,
+                                child: const Text('Retry'),
+                              ),
+                            ],
+                          ),
+                        ),
+
                       Text('Platform Intelligence', style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.bold)),
                       const SizedBox(height: AppSpacing.sm),
                       
@@ -128,29 +165,29 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             _buildPremiumAdminStatCard(
                               context,
                               'Users',
-                              isLoading ? '...' : (stats['total_users']?.toString() ?? '0'),
+                              isLoading ? '...' : (hasError ? '—' : (stats['total_users']?.toString() ?? '0')),
                               FontAwesomeIcons.users,
                               AppColors.primary,
                             ),
                             _buildPremiumAdminStatCard(
                               context,
                               'Artists',
-                              isLoading ? '...' : (stats['total_artists']?.toString() ?? '0'),
+                              isLoading ? '...' : (hasError ? '—' : (stats['total_artists']?.toString() ?? '0')),
                               FontAwesomeIcons.palette,
                               AppColors.info,
                             ),
                             _buildPremiumAdminStatCard(
                               context,
                               'Bookings',
-                              isLoading ? '...' : (stats['total_bookings']?.toString() ?? '0'),
+                              isLoading ? '...' : (hasError ? '—' : (stats['total_bookings']?.toString() ?? '0')),
                               FontAwesomeIcons.calendarCheck,
                               AppColors.warning,
                             ),
                             _buildPremiumAdminStatCard(
                               context,
-                              'Revenue',
-                              isLoading ? '...' : '₹${stats['total_revenue'] ?? 0}',
-                              FontAwesomeIcons.indianRupeeSign,
+                              'Pending KYC',
+                              isLoading ? '...' : (hasError ? '—' : (stats['pending_kyc']?.toString() ?? '0')),
+                              FontAwesomeIcons.idCard,
                               AppColors.success,
                             ),
                             _buildPremiumAdminStatCard(
