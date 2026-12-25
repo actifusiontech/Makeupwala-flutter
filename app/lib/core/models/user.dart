@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:json_annotation/json_annotation.dart';
 
 part 'user.freezed.dart';
 part 'user.g.dart';
@@ -24,8 +23,8 @@ abstract class User with _$User {
     List<String>? media,
     String? gender,
     String? dob,
-    @JsonKey(name: 'address_line1') String? addressLine1,
-    @JsonKey(name: 'address_line2') String? addressLine2,
+    String? addressLine1,
+    String? addressLine2,
     String? city,
     String? state,
     String? pincode,

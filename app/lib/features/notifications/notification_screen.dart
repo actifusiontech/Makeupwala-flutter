@@ -93,7 +93,7 @@ class _NotificationView extends StatelessWidget {
       ),
       subtitle: Text(body, style: AppTypography.bodyMedium),
       onTap: () {
-        if (!isRead && id != null) {
+        if (!isRead) {
           context.read<NotificationBloc>().add(NotificationEvent.markRead(id: id));
         }
       },

@@ -5,7 +5,6 @@ import 'package:app/shared/theme/app_typography.dart';
 import 'package:app/shared/theme/app_spacing.dart';
 import 'bloc/complaint_bloc.dart';
 import 'data/complaint_repository.dart';
-import 'domain/complaint_model.dart';
 import '../../../core/network/api_client.dart';
 import 'package:intl/intl.dart';
 

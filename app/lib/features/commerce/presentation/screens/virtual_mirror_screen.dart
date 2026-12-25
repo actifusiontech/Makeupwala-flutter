@@ -1,6 +1,5 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import '../../domain/commerce_models.dart';
@@ -21,7 +20,6 @@ class _VirtualMirrorScreenState extends State<VirtualMirrorScreen> {
   CameraController? _cameraController;
   FaceDetector? _faceDetector;
   bool _isBusy = false;
-  CustomPaint? _customPaint;
   List<Face> _faces = [];
   double _opacity = 0.5;
 

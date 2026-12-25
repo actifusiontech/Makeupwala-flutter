@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import '../services/logging_service.dart';
-import '../cache/cache_manager.dart';
 
 /// Service to handle data synchronization between local cache and server
 class SyncService {
@@ -10,7 +9,6 @@ class SyncService {
   SyncService._internal();
 
   final LoggingService _logger = LoggingService();
-  final CacheManager _cacheManager = CacheManager();
   final Connectivity _connectivity = Connectivity();
 
   bool _isOnline = true;

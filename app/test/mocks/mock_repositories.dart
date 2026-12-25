@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 
 // Generate mocks with: dart run build_runner build
 @GenerateMocks([Dio])
-class _Mocks {}
+class MockRepositoriesSpec {}
 
 /// Mock Auth Repository
 class MockAuthRepository extends Mock {

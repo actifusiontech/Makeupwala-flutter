@@ -7,11 +7,11 @@ part 'review_model.g.dart';
 class ReviewModel with _$ReviewModel {
   const factory ReviewModel({
     required String id,
-    @JsonKey(name: 'booking_id') required String bookingId,
-    @JsonKey(name: 'artist_id') required String artistId,
-    @JsonKey(name: 'user_id') required String userId,
-    @JsonKey(name: 'user_name') required String userName,
-    @JsonKey(name: 'user_avatar') String? userAvatar,
+    required String bookingId,
+    required String artistId,
+    required String userId,
+    required String userName,
+    String? userAvatar,
     required double rating,
     required String comment,
     @Default([]) List<String> images,

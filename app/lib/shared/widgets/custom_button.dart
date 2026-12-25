@@ -21,7 +21,6 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final bgColor = backgroundColor ?? (variant == ButtonVariant.outline ? Colors.transparent : AppColors.primary);
     final fgColor = variant == ButtonVariant.outline ? AppColors.primary : Colors.white;
     final side = variant == ButtonVariant.outline ? const BorderSide(color: AppColors.primary) : null;

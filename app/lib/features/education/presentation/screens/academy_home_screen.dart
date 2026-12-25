@@ -157,9 +157,9 @@ class _AcademyDashboard extends StatelessWidget {
             ),
           ),
           dashboardLoaded: (stats, institute) {
-            final students = stats?['students_count']?.toString() ?? '0';
-            final batches = stats?['batches_count']?.toString() ?? '0';
-            final revenue = stats?['revenue']?.toString() ?? '0';
+            final students = stats['students_count']?.toString() ?? '0';
+            final batches = stats['batches_count']?.toString() ?? '0';
+            final revenue = stats['revenue']?.toString() ?? '0';
 
             return RefreshIndicator(
               onRefresh: () async {

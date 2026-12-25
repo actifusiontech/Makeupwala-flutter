@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../bloc/commerce_bloc.dart';
 import '../../bloc/commerce_event.dart';
 import '../../bloc/commerce_state.dart';
-import '../../domain/commerce_models.dart';
 import '../widgets/product_card.dart';
 import '../../../auth/bloc/auth_bloc.dart';
 

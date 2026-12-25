@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:app/features/commerce/data/commerce_repository.dart';
 import 'b2b_checkout_screen.dart';
-import '../../domain/commerce_models.dart';
 import '../../bloc/commerce_bloc.dart';
 import '../../bloc/commerce_event.dart';
 import '../../bloc/commerce_state.dart';

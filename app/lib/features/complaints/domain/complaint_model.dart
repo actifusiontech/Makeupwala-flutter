@@ -7,12 +7,12 @@ part 'complaint_model.g.dart';
 class ComplaintModel with _$ComplaintModel {
   const factory ComplaintModel({
     required String id,
-    @JsonKey(name: 'booking_id') required String bookingId,
+    required String bookingId,
     required String subject,
     required String description,
     @Default('PENDING') String status, // PENDING, RESOLVED, REJECTED
-    @JsonKey(name: 'admin_comment') String? adminComment,
-    @JsonKey(name: 'created_at') required DateTime createdAt,
+    String? adminComment,
+    required DateTime createdAt,
   }) = _ComplaintModel;
 
   factory ComplaintModel.fromJson(Map<String, dynamic> json) =>

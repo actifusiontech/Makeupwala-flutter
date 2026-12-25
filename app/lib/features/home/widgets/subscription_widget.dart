@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:app/shared/theme/app_colors.dart';
-import 'package:app/shared/theme/app_typography.dart';
 import 'package:app/shared/theme/app_spacing.dart';
 
 class SubscriptionWidget extends StatelessWidget {

@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../shared/theme/app_colors.dart';
 import '../../data/corporate_repository.dart';
 import '../../bloc/campaign_bloc.dart';
 import 'applicant_list_screen.dart';

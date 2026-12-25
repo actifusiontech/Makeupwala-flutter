@@ -132,7 +132,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ) async {
     emit(const ProfileState.loading());
     try {
-      final user = await _repository.updateProfile(isArtist: isArtist, data: data);
+      await _repository.updateProfile(isArtist: isArtist, data: data);
       // Ideally re-fetch or keep existing balance if we had previous state.
       // For now, simpler to verify logic: reload profile will fix it or we just don't pass balance here?
       // Since `emit` replaces state, we lose `loyaltyBalance` if we don't pass it.

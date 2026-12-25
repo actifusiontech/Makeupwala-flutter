@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../data/complaint_repository.dart';
 import '../domain/complaint_model.dart';
-import 'dart:developer' as developer;
 
 part 'complaint_event.dart';
 part 'complaint_state.dart';

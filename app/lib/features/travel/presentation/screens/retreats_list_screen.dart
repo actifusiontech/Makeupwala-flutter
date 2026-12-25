@@ -11,7 +11,6 @@ import 'package:app/features/travel/presentation/bloc/travel_state.dart';
 import 'package:app/shared/widgets/shimmer_loaders.dart';
 import 'package:app/shared/theme/app_spacing.dart';
 import 'package:app/shared/theme/app_typography.dart';
-import 'package:app/shared/theme/app_colors.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'dart:ui';

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../domain/commerce_models.dart';
 import 'package:app/shared/theme/app_colors.dart';
 
 class BrandChallengesScreen extends StatefulWidget {

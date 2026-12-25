@@ -8,7 +8,6 @@ import '../auth/bloc/auth_bloc.dart';
 import '../search/bloc/search_bloc.dart';
 import '../search/data/search_repository.dart';
 import '../safety/presentation/widgets/sos_button.dart';
-import '../safety/presentation/screens/emergency_contacts_screen.dart';
 
 import 'package:app/features/discovery/data/discovery_repository.dart';
 import 'package:app/features/discovery/presentation/bloc/discovery_bloc.dart';

@@ -14,8 +14,6 @@ import '../booking/bloc/booking_bloc.dart';
 import '../booking/data/booking_repository.dart';
 import 'bloc/profile_bloc.dart';
 import 'data/profile_repository.dart';
-import 'edit_profile_screen.dart';
-import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import '../../features/profile/widgets/tier_progress_card.dart';
 import '../../features/rewards/leaderboard_screen.dart';

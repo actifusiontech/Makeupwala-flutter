@@ -6,7 +6,6 @@ import 'package:app/shared/theme/app_typography.dart';
 import 'package:app/shared/theme/app_spacing.dart';
 import 'bloc/chat_bloc.dart';
 import 'data/chat_repository.dart';
-import 'domain/chat_message.dart';
 
 class ChatListScreen extends StatelessWidget {
   const ChatListScreen({super.key});

@@ -2,7 +2,6 @@
 import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:intl/intl.dart';
 
 class InvoiceGenerator {
   static Future<Uint8List> generateInvoice(Map<String, dynamic> invoice) async {

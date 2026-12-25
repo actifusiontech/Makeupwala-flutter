@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_typography.dart';
 import '../../bloc/membership/studio_membership_bloc.dart';
-import 'package:intl/intl.dart';
 
 class StudioMembershipScreen extends StatefulWidget {
   final String studioId;

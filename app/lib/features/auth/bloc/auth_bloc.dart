@@ -181,7 +181,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       final user = User.fromJson(userData);
 
-      if (user.role == null || user.role!.isEmpty) {
+      if (user.role.isEmpty) {
         emit(AuthState.needsRoleSelection(user: user));
       } else {
         emit(AuthState.authenticated(user: user));

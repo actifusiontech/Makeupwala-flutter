@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:app/shared/theme/app_colors.dart';
-import 'package:app/shared/theme/app_typography.dart';
 import 'package:app/shared/theme/app_spacing.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -25,11 +24,6 @@ class _PremiumLoginScreenState extends State<PremiumLoginScreen>
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   late TabController _tabController;
-  late AnimationController _fadeController;
-  late AnimationController _slideController;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
-  late Animation<double> _scaleAnimation;
   bool _isLoading = false;
   bool _hasError = false;
   bool _isPasswordVisible = false;
@@ -43,44 +37,11 @@ class _PremiumLoginScreenState extends State<PremiumLoginScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    
-    // Fade animation for overall screen
-    _fadeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _fadeController, curve: Curves.easeOut),
-    );
-
-    // Slide animation for content
-    _slideController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.2),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic),
-    );
-    
-    _scaleAnimation = Tween<double>(begin: 0.95, end: 1.0).animate(
-      CurvedAnimation(parent: _slideController, curve: Curves.easeOutBack),
-    );
-
-    // Start animations
-    _fadeController.forward();
-    Future.delayed(const Duration(milliseconds: 100), () {
-      _slideController.forward();
-    });
   }
 
   @override
   void dispose() {
     _tabController.dispose();
-    _fadeController.dispose();
-    _slideController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
     _passwordController.dispose();

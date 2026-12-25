@@ -141,8 +141,6 @@ class AttendanceLog with _$AttendanceLog {
 
 @freezed
 class TopStudent with _$TopStudent {
-  // Using explicit annotation to match backend snake_case if global config doesn't cover it
-  @JsonSerializable(fieldRename: FieldRename.snake)
   const factory TopStudent({
     required String studentId,
     required String studentName,

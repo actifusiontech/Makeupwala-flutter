@@ -29,7 +29,7 @@ class ReviewBloc extends Bloc<ReviewEvent, ReviewState> {
           emit(const ReviewState.submitting());
           try {
             final List<String> imageUrls = [...review.images];
-            if (images != null && images.isNotEmpty) {
+            if (images.isNotEmpty) {
               for (final imageFile in images) {
                 final url = await _repository.uploadImage(imageFile);
                 if (url.isNotEmpty) {

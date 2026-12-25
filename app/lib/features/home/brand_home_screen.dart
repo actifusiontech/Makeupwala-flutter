@@ -1,11 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:app/shared/theme/app_colors.dart';
-import 'package:app/shared/theme/app_typography.dart';
-import 'package:app/shared/theme/app_spacing.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import '../auth/bloc/auth_bloc.dart';
-import 'data/brand_repository.dart';
 
 import 'package:app/features/commerce/presentation/screens/brand_dashboard_screen.dart';
 import 'package:app/features/commerce/presentation/screens/orders_list_screen.dart';

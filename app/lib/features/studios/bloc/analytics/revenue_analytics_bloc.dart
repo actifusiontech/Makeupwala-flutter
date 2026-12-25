@@ -15,7 +15,7 @@ class RevenueAnalyticsBloc extends Bloc<RevenueAnalyticsEvent, RevenueAnalyticsS
         fetchAnalytics: (e) async {
           emit(const RevenueAnalyticsState.loading());
           try {
-            final report = await repository.getRevenueAnalytics(e.studioId, timeframe: e.timeframe ?? 'monthly');
+            final report = await repository.getRevenueAnalytics(e.studioId, timeframe: e.timeframe);
             emit(RevenueAnalyticsState.loaded(report));
           } catch (error) {
             emit(RevenueAnalyticsState.error(error.toString()));

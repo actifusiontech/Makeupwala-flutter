@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_typography.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../bloc/unified/unified_empire_bloc.dart';
@@ -130,7 +129,7 @@ class _UnifiedEmpireScreenState extends State<UnifiedEmpireScreen> {
           const SizedBox(height: 8),
           Text(
             '₹$total',
-            style: AppTypography.displayMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
+            style: AppTypography.displayMedium.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Text(
@@ -166,7 +165,7 @@ class _UnifiedEmpireScreenState extends State<UnifiedEmpireScreen> {
             children: [
               Icon(icon, color: color, size: 20),
               const SizedBox(width: 8),
-              Expanded(child: Text(title, style: AppTypography.titleMedium?.copyWith(fontWeight: FontWeight.bold))),
+              Expanded(child: Text(title, style: AppTypography.titleMedium.copyWith(fontWeight: FontWeight.bold))),
             ],
           ),
           Text(subtitle, style: const TextStyle(fontSize: 12, color: Colors.grey)),

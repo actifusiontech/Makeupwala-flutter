@@ -8,7 +8,6 @@ import '../../bloc/brand_product_event.dart';
 import '../../bloc/brand_product_state.dart';
 import '../../data/brand_repository.dart';
 import '../../../../core/network/api_client.dart';
-import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_spacing.dart';
 
 class AddProductScreen extends StatefulWidget {

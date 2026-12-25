@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../data/models/post_model.dart';
 
 part 'discovery_event.freezed.dart';
 

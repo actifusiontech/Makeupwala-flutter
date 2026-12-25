@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:app/core/network/api_client.dart';
 import 'models/squad_booking.dart';
 

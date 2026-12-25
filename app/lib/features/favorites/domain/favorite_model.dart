@@ -9,9 +9,9 @@ class FavoriteModel with _$FavoriteModel {
   @HiveType(typeId: 5) // Ensure unique TypeID
   const factory FavoriteModel({
     @HiveField(0) required String id,
-    @HiveField(1) @JsonKey(name: 'full_name') required String fullName,
+    @HiveField(1) required String fullName,
     @HiveField(2) required String category,
-    @HiveField(3) @JsonKey(name: 'profile_image') String? profileImage,
+    @HiveField(3) String? profileImage,
     @HiveField(4) required double rating,
     @HiveField(5) required String location,
   }) = _FavoriteModel;

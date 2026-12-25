@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:app/shared/theme/app_colors.dart';
-import 'package:app/shared/theme/app_spacing.dart';
 import '../../../core/services/payment_service.dart';
-import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 class PaymentOptionsModal extends StatefulWidget {
   final String bookingId;

@@ -1,12 +1,9 @@
 import 'dart:developer' as developer;
 import '../../../core/cache/hive_boxes.dart';
 import '../../favorites/domain/favorite_model.dart';
-import 'package:dio/dio.dart'; // Keep for future API calls if needed, or remove if not used at all
 
 class FavoritesRepository {
-  final Dio? _dio; // Optional for now
-
-  FavoritesRepository({Dio? dio}) : _dio = dio;
+  FavoritesRepository();
 
   // Fetch list of favorite artists from local storage
   Future<List<FavoriteModel>> getFavorites() async {

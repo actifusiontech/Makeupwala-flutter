@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/favorites_repository.dart';
-import '../../domain/favorite_model.dart';
 
 import 'favorites_event.dart';
 import 'favorites_state.dart';

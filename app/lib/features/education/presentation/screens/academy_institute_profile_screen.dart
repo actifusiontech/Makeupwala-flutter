@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../bloc/education_bloc.dart';
-import '../../bloc/education_event.dart';
 import '../../bloc/education_state.dart';
 
 class AcademyInstituteProfileScreen extends StatelessWidget {

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../../shared/theme/app_colors.dart';
 
 class StarRatingWidget extends StatelessWidget {
   final double rating;

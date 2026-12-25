@@ -154,21 +154,6 @@ class _BookingScreenState extends State<BookingScreen> {
     return total > 0 ? total : 0;
   }
 
-  // Check if wallet has enough balance for the specific payment amount
-  bool _hasSufficientWalletBalance() {
-    if (_paymentMethod != 'wallet') return true;
-    
-    // For wallet, we must pay either full or deposit
-    // But currently backend creates booking then initiates payment
-    // However, for wallet, we should probably validate upfront
-    
-    final finalPrice = _calculateFinalPrice();
-    // Assuming if finalPrice >= 5000, we need 20% deposit
-    final amountToPay = finalPrice >= 5000 ? finalPrice * 0.2 : finalPrice;
-    
-    return _walletBalance >= amountToPay;
-  }
-
   // Time Validation
   bool _isTimeValid(TimeOfDay time) {
     // 1. Business Hours Check (09:00 AM - 09:00 PM)
@@ -257,7 +242,7 @@ class _BookingScreenState extends State<BookingScreen> {
                 orElse: () => null,
               );
               
-              final name = user?.fullName?.isNotEmpty == true ? user!.fullName! : 'Customer';
+              final name = user?.fullName.isNotEmpty == true ? user!.fullName : 'Customer';
               final email = user?.email?.isNotEmpty == true ? user!.email! : 'customer@makeupwala.com';
               final phone = user?.phone?.isNotEmpty == true ? user!.phone! : '9999999999';
 
